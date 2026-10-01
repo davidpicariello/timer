@@ -92,7 +92,7 @@ clock {
 }
 
 remaining {
-  font-size: 15em;
+  font-size: clamp(5rem, min(40vw, 35vh), 15rem);
 }
 
 #startButton {
@@ -101,4 +101,86 @@ remaining {
 
 #resetButton {
   color: #a20b00;
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  clock {
+    margin: 0.5em 1em;
+  }
+
+  h2 {
+    margin: 0.4em auto;
+    padding: 0 2.5em;
+    font-size: 1.25em;
+  }
+
+  message,
+  .timer-settings label,
+  .timer-settings input,
+  button {
+    font-size: 1.25em;
+  }
+
+  .timer-settings {
+    gap: 0.2em;
+    margin: 0.5em auto;
+  }
+
+  .timer-settings input {
+    min-height: 2em;
+    padding: 0.2em;
+  }
+
+  button {
+    margin: 2px;
+    padding: 0.25em;
+  }
+
+  .settings-button {
+    font-size: 1.5em;
+  }
+
+  remaining {
+    font-size: clamp(4rem, min(40vw, 30vh), 8rem);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 480px) {
+  clock {
+    margin: 0.75em;
+  }
+
+  h2,
+  message,
+  .timer-settings label,
+  .timer-settings input,
+  button {
+    font-size: 1.8em;
+  }
+
+  h2 {
+    padding: 0 1.5em;
+  }
+
+  .timer-settings {
+    gap: 0.35em;
+    margin: 0.75em auto;
+  }
+
+  .timer-settings input {
+    min-height: 2.4em;
+  }
+
+  button {
+    margin: 4px;
+    padding: 0.25em;
+  }
+
+  .settings-button {
+    font-size: 1.8em;
+  }
+
+  remaining {
+    font-size: clamp(4.5rem, min(36vw, 32vh), 14rem);
+  }
 }
