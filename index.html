@@ -9,7 +9,16 @@
 <body>
     <container>
         <clock>
-            <h2>4 rounds of 30 seconds with a 5 second break</h2>
+            <button id="settingsButton" class="settings-button" type="button" aria-label="Toggle timer settings" aria-pressed="false" title="Toggle timer settings" onclick="toggleSettings();">✏️</button>
+            <h2 id="timerDescription">4 rounds of 30 seconds with a 5 second break</h2>
+            <div id="timerSettings" class="timer-settings" style="display:none;">
+                <label for="roundsInput">Rounds</label>
+                <input id="roundsInput" type="number" min="1" step="1" value="4" required oninput="updateTimerDescription();" />
+                <label for="roundLengthInput">Seconds per round</label>
+                <input id="roundLengthInput" type="number" min="1" step="1" value="30" required oninput="updateTimerDescription();" />
+                <label for="breakLengthInput">Break</label>
+                <input id="breakLengthInput" type="number" min="0" step="1" value="5" required oninput="updateTimerDescription();" />
+            </div>
             <remaining id="timer">30</remaining>
             <message id="message"></message>
             <button id="startButton" onclick="countDown();">Start</button>

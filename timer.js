@@ -1,31 +1,87 @@
-const countDownTime = 30;
-const rounds = 4;
-const breakLength = 5;
-const totalCountDownTime = (countDownTime + 1) * rounds; /* +1 because countDownTime includes 0 */
-const totalBreakTime = breakLength * rounds;
+let countDownTime = 30;
+let rounds = 4;
+let breakLength = 5;
 const allRight = new Audio('AllRightGoodForNow.mp3');
 const letsGo = new Audio('LetsGo.mp3');
 const youreDone = new Audio('You-reDone.mp3');
 
-let totalTimeLeft = totalCountDownTime + totalBreakTime;
+let totalTimeLeft = 0;
 let lastSecond = true;
+let timerStarted = false;
 
 function countDown() {
+  if (timerStarted) {
+    return;
+  }
+
+  const roundsInput = document.getElementById("roundsInput");
+  const roundLengthInput = document.getElementById("roundLengthInput");
+  const breakLengthInput = document.getElementById("breakLengthInput");
+  const inputs = [roundsInput, roundLengthInput, breakLengthInput];
+  if (inputs.some(input => !input.reportValidity())) {
+    return;
+  }
+
+  rounds = roundsInput.valueAsNumber;
+  countDownTime = roundLengthInput.valueAsNumber;
+  breakLength = breakLengthInput.valueAsNumber;
+  totalTimeLeft = (countDownTime + 1) * rounds + breakLength * rounds;
+  timerStarted = true;
+  lastSecond = true;
+  inputs.forEach(input => input.disabled = true);
+
+  document.getElementById("timer").textContent = countDownTime;
+  setSettingsVisible(false);
+  document.getElementById("settingsButton").style.display = "none";
+  document.getElementById("startButton").style.display = "none";
+  document.getElementById("resetButton").style.display = "inline-block";
+
   // Generate timeouts from end to start
-  for (let round = 1; round <= rounds; round++) {
+  for (let round = rounds; round >= 1; round--) {
     generateRoundTimer(round);
     generateRoundBreak(round);
   }
+}
+
+function toggleSettings() {
+  const settingsButton = document.getElementById("settingsButton");
+  setSettingsVisible(!settingsButton.classList.contains("active"));
+}
+
+function setSettingsVisible(visible) {
+  const settingsButton = document.getElementById("settingsButton");
+  document.getElementById("timerSettings").style.display = visible ? "grid" : "none";
+  document.getElementById("timer").style.display = visible ? "none" : "";
+  settingsButton.classList.toggle("active", visible);
+  settingsButton.setAttribute("aria-pressed", visible);
+}
+
+function updateTimerDescription() {
+  const inputs = [
+    document.getElementById("roundsInput"),
+    document.getElementById("roundLengthInput"),
+    document.getElementById("breakLengthInput")
+  ];
+  if (inputs.some(input => !input.validity.valid)) {
+    return;
+  }
+
+  const [roundCount, roundLength, restLength] = inputs.map(input => input.valueAsNumber);
+  const roundWord = roundCount === 1 ? "round" : "rounds";
+  const durationWord = roundLength === 1 ? "second" : "seconds";
+  const restDescription = restLength === 0 ? "no break" : "a " + restLength + " second break";
+  document.getElementById("timerDescription").textContent =
+    roundCount + " " + roundWord + " of " + roundLength + " " + durationWord + " with " + restDescription;
 }
 
 function generateRoundTimer(round) {
   for (let timer = 0; timer <= countDownTime; timer++) {
     if (lastSecond) {
       // special case: very last count down, done
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x2714;", "Round number: " + round);
+      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x2714;", "<div class=\"centered-message\">Round number: " + round + "</div>");
       lastSecond = false;
     } else {
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, timer, "Round number: " + round);
+      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, timer, "<div class=\"centered-message\">Round number: " + round + "</div>");
     }
     totalTimeLeft--;
   }
@@ -34,15 +90,16 @@ function generateRoundTimer(round) {
 function generateRoundBreak(round) {
   for (let b = breakLength; b >= 1; b--) {
     let leftInBreak = breakLength - b + 1;
-    if (b === totalTimeLeft) {
-      // get ready, not a break
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x1f6b6;", "Get ready: " + leftInBreak);
-    } else {
-      // break
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x23F3;", "Left in break: " + leftInBreak);
-    }
+    let breakLabel = b === totalTimeLeft ? "Get ready" : "Left in break";
+    scheduleBreakTimer(round, breakLabel, leftInBreak);
     totalTimeLeft--;
   }
+}
+
+function scheduleBreakTimer(round, breakLabel, leftInBreak) {
+  let message = "<div class=\"centered-message\">Round number: " + round + "</div>" +
+    "<div class=\"centered-message\">" + breakLabel + ": " + leftInBreak + "</div>";
+  window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x23F3;", message);
 }
 
 function setTimerDisplay(timerText, message) {
@@ -57,8 +114,15 @@ function setTimerDisplay(timerText, message) {
     letsGo.play();
   } else if (timerText === "&#x2714;") {
     youreDone.play();
-    document.getElementById("resetButton").display = "none";
-    document.getElementById("startButton").display = "inline-block";
+    timerStarted = false;
+    lastSecond = true;
+    ["roundsInput", "roundLengthInput", "breakLengthInput"].forEach(id => {
+      document.getElementById(id).disabled = false;
+    });
+    setSettingsVisible(false);
+    document.getElementById("settingsButton").style.display = "inline-block";
+    document.getElementById("resetButton").style.display = "none";
+    document.getElementById("startButton").style.display = "inline-block";
   }
 }
 

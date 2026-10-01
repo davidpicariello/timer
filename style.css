@@ -12,6 +12,7 @@ message {
 h2 {
   text-align: center;
   font-size: 2em;
+  padding: 0 1.5em;
 }
 
 body {
@@ -22,6 +23,34 @@ message {
   font-size: 2em;
 }
 
+.centered-message {
+  text-align: center;
+}
+
+.timer-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4em;
+  margin: 1em auto;
+}
+
+.timer-settings label {
+  text-align: center;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.timer-settings input {
+  box-sizing: border-box;
+  width: 25%;
+  justify-self: center;
+  min-height: 2.5em;
+  padding: 0.4em;
+  font: inherit;
+  font-size: 2em;
+  text-align: center;
+}
+
 button {
   margin: 5px;
   padding: 5px;
@@ -30,9 +59,36 @@ button {
 }
 
 clock {
+  position: relative;
   border-radius: 4px;
   border: 1px solid #2196F3;
   margin: 5em;
+}
+
+.settings-button {
+  position: absolute;
+  top: 0.25em;
+  right: 0.25em;
+  margin: 0;
+  padding: 0.2em;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #333;
+  font-size: 2em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.settings-button.active {
+  background: #2196F3;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  clock {
+    margin: 1em;
+  }
 }
 
 remaining {
