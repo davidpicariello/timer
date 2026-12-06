@@ -8,6 +8,7 @@ const youreDone = new Audio('You-reDone.mp3');
 let totalTimeLeft = 0;
 let lastSecond = true;
 let timerStarted = false;
+let timerTimeouts = [];
 
 function countDown() {
   if (timerStarted) {
@@ -45,12 +46,27 @@ function countDown() {
 
 function toggleSettings() {
   const settingsButton = document.getElementById("settingsButton");
-  setSettingsVisible(!settingsButton.classList.contains("active"));
+  const settingsVisible = settingsButton.classList.contains("active");
+  const roundLengthInput = document.getElementById("roundLengthInput");
+  if (settingsVisible && roundLengthInput.validity.valid) {
+    document.getElementById("timer").textContent = roundLengthInput.value;
+  }
+  setSettingsVisible(!settingsVisible);
+}
+
+function applyPreset(roundCount, roundLength, restLength) {
+  document.getElementById("roundsInput").value = roundCount;
+  document.getElementById("roundLengthInput").value = roundLength;
+  document.getElementById("breakLengthInput").value = restLength;
+  document.getElementById("timer").textContent = roundLength;
+  updateTimerDescription();
+  toggleSettings();
 }
 
 function setSettingsVisible(visible) {
   const settingsButton = document.getElementById("settingsButton");
   document.getElementById("timerSettings").style.display = visible ? "grid" : "none";
+  document.getElementById("timerDescription").style.display = visible ? "none" : "";
   document.getElementById("timer").style.display = visible ? "none" : "";
   settingsButton.classList.toggle("active", visible);
   settingsButton.setAttribute("aria-pressed", visible);
@@ -78,10 +94,10 @@ function generateRoundTimer(round) {
   for (let timer = 0; timer <= countDownTime; timer++) {
     if (lastSecond) {
       // special case: very last count down, done
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x2714;", "<div class=\"centered-message\">Round number: " + round + "</div>");
+      timerTimeouts.push(window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x2714;", "<div class=\"centered-message\">Round number: " + round + "</div>"));
       lastSecond = false;
     } else {
-      window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, timer, "<div class=\"centered-message\">Round number: " + round + "</div>");
+      timerTimeouts.push(window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, timer, "<div class=\"centered-message\">Round number: " + round + "</div>"));
     }
     totalTimeLeft--;
   }
@@ -99,7 +115,7 @@ function generateRoundBreak(round) {
 function scheduleBreakTimer(round, breakLabel, leftInBreak) {
   let message = "<div class=\"centered-message\">Round number: " + round + "</div>" +
     "<div class=\"centered-message\">" + breakLabel + ": " + leftInBreak + "</div>";
-  window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x23F3;", message);
+  timerTimeouts.push(window.setTimeout(setTimerDisplay, totalTimeLeft * 1000, "&#x23F3;", message));
 }
 
 function setTimerDisplay(timerText, message) {
@@ -114,6 +130,7 @@ function setTimerDisplay(timerText, message) {
     letsGo.play();
   } else if (timerText === "&#x2714;") {
     youreDone.play();
+    timerTimeouts = [];
     timerStarted = false;
     lastSecond = true;
     ["roundsInput", "roundLengthInput", "breakLengthInput"].forEach(id => {
@@ -127,5 +144,19 @@ function setTimerDisplay(timerText, message) {
 }
 
 function resetTimer() {
-  location.reload();
+  timerTimeouts.forEach(timeout => window.clearTimeout(timeout));
+  timerTimeouts = [];
+  totalTimeLeft = 0;
+  timerStarted = false;
+  lastSecond = true;
+
+  ["roundsInput", "roundLengthInput", "breakLengthInput"].forEach(id => {
+    document.getElementById(id).disabled = false;
+  });
+  document.getElementById("timer").textContent = countDownTime;
+  document.getElementById("message").textContent = "";
+  setSettingsVisible(false);
+  document.getElementById("settingsButton").style.display = "inline-block";
+  document.getElementById("startButton").style.display = "inline-block";
+  document.getElementById("resetButton").style.display = "none";
 }

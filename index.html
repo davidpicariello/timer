@@ -19,6 +19,36 @@
                 <input id="roundLengthInput" type="number" min="1" step="1" value="30" required oninput="updateTimerDescription();" />
                 <label for="breakLengthInput">Break</label>
                 <input id="breakLengthInput" type="number" min="0" step="1" value="5" required oninput="updateTimerDescription();" />
+                <table class="timer-presets">
+                    <thead>
+                        <tr>
+                            <th scope="col">Rounds</th>
+                            <th scope="col">Seconds</th>
+                            <th scope="col">Break</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>4</td>
+                            <td>30</td>
+                            <td>5</td>
+                            <td><a href="#" aria-label="Apply 4 rounds, 30 seconds, 5 second break" onclick="applyPreset(4, 30, 5); return false;">Apply</a></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>60</td>
+                            <td>10</td>
+                            <td><a href="#" aria-label="Apply 2 rounds, 60 seconds, 10 second break" onclick="applyPreset(2, 60, 10); return false;">Apply</a></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>30</td>
+                            <td>30</td>
+                            <td><a href="#" aria-label="Apply 3 rounds, 30 seconds, 30 second break" onclick="applyPreset(3, 30, 30); return false;">Apply</a></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
             <remaining id="timer">30</remaining>
             <message id="message"></message>

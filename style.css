@@ -31,10 +31,11 @@ message {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.4em;
-  margin: 1em auto;
+  margin: 0em auto;
 }
 
 .timer-settings label {
+  margin-top: 0.83em;
   text-align: center;
   font-size: 2em;
   font-weight: bold;
@@ -51,9 +52,22 @@ message {
   text-align: center;
 }
 
+.timer-presets {
+  width: min(100%, 32em);
+  margin: 4em auto 0;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: larger;
+}
+
+.timer-presets th,
+.timer-presets td {
+  padding: 0.2em;
+}
+
 button {
-  margin: 5px;
-  padding: 5px;
+  margin: 20px;
+  padding: 20px;
   font-size: 2em;
   font-weight: 600;
 }
